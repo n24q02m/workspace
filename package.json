@@ -42,7 +42,7 @@
     "@n24q02m/hull": "^0.12.0",
     "googleapis": "^190.0.0",
     "google-auth-library": "^11.0.0",
-    "zod": "^4.2.0"
+    "zod": "^4.6.7"
   },
   "trustedDependencies": [
     "esbuild"
@@ -55,11 +55,11 @@
     "@biomejs/biome": "^2.5.2",
     "@modelcontextprotocol/client": "^2.4.0",
     "@types/node": "^26.1.0",
-    "@vitest/coverage-v8": "^4.1.9",
+    "@vitest/coverage-v8": "^4.1.12",
     "esbuild": "^0.28.1",
     "tsx": "^4.23.0",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.9"
+    "vitest": "^4.1.12"
   },
   "main": "build/src/init-server.js",
   "description": "Google Workspace MCP — Docs, Drive, Calendar, Gmail, Sheets, Slides, Tasks, Chat, People, Forms",
