@@ -41,6 +41,11 @@
       "enabled": false
     },
     {
+      "description": "Hold typescript below 6: scripts/esm-specifiers.mjs uses the TypeScript 5 Compiler API, so a major bump needs a deliberate migration",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.0.0"
+    },
+    {
       "description": "@n24q02m/hull is released by this stack and consumed right after release. bunfig.toml exempts it from bun's minimumReleaseAge; this rule, last so no later rule re-applies a hold, keeps Renovate from holding it either, so the version Renovate proposes is the one bun locks.",
       "matchPackageNames": ["@n24q02m/hull"],
       "minimumReleaseAge": null

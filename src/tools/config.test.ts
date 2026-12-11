@@ -98,6 +98,8 @@ describe('config', () => {
       const result = await config({ action: 'setup_start' })
 
       expect(textOf(result)).toContain('workspace auth')
+      expect(textOf(result)).toContain('account_add')
+      expect(textOf(result)).not.toContain('automatically')
     })
 
     it('tells an HTTP caller to run workspace auth for its own namespace', async () => {

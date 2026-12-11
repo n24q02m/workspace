@@ -108,7 +108,7 @@ export async function dispatchTool(
   }
   if (TOKEN_FREE_TOOLS[name] !== true && getState() !== 'configured') {
     return errorResult(
-      `Google account not configured. Run \`${hostAuthCommand()}\` on the host to complete the Google consent, or call config(action="setup_start") for instructions.`
+      `Google account not configured. Run \`${hostAuthCommand()}\` on the host, or call config(action="account_add") to get a Google consent URL, then retry this tool.`
     )
   }
 

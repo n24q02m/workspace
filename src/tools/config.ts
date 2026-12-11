@@ -86,7 +86,7 @@ export function config(input: ConfigInput): Promise<ConfigResult> {
 
       case 'setup_start':
         return textResult(
-          `Run \`${hostAuthCommand()}\` on the host to start the Google consent flow, then retry the tool. Stdio servers start this flow automatically on first run.`
+          `Run \`${hostAuthCommand()}\` on the host to start the Google consent flow, or call config(action="account_add") to get a consent URL, then retry the tool. The server never starts consent by itself.`
         )
 
       case 'setup_reset':
