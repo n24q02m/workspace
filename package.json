@@ -55,11 +55,11 @@
     "@biomejs/biome": "^2.5.2",
     "@modelcontextprotocol/client": "^2.4.0",
     "@types/node": "^26.1.0",
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "^5.0.0",
     "esbuild": "^0.28.1",
     "tsx": "^4.23.0",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.12"
+    "vitest": "^5.0.0"
   },
   "main": "build/src/init-server.js",
   "description": "Google Workspace MCP — Docs, Drive, Calendar, Gmail, Sheets, Slides, Tasks, Chat, People, Forms",
