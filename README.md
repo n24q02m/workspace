@@ -95,8 +95,12 @@ receives the consent redirect on a
 not on a public URL. Enable the Workspace APIs you plan to call on the same
 project, and add yourself as a test user while the consent screen is unpublished.
 
-The first run prints a Google consent URL to stderr (your MCP client's server log)
-and waits; open it in a browser and finish the consent. The refresh token
+The stdio server starts immediately, with or without a stored account: `initialize`,
+`tools/list` and the account-free tools (`time`, `config`, `help`) work with zero
+credentials. A tool that needs a Google account returns an error telling you to run
+`workspace auth` on the host, or to call `config(action="account_add")` for a consent
+URL; open it in a browser and finish the consent. The server never starts the consent
+flow or opens a browser on its own. The refresh token
 is stored encrypted on your machine under `~/.workspace/` (a store an earlier
 release wrote under `~/.better-workspace/` is copied forward on the next start, and the
 older `~/.better-workspace-mcp/` is read as a fallback), so later runs start without asking again.
@@ -357,9 +361,9 @@ present -- no network needed, and that is the usual case. Otherwise the server a
 Google's userinfo endpoint, which needs network access and a token that is still
 valid or refreshable.
 
-If neither works, the server reports itself as awaiting setup and starts the consent
-flow again, printing its URL to stderr, even though the stored token may still be
-fine. Completing that consent
+If neither works, the server reports itself as awaiting setup (tools that need an
+account return the authenticate hint) even though the stored token may still be
+fine. Re-authorizing with `workspace auth` or `config(action="account_add")`
 works, and nothing is discarded: the account you just authorized is stored and
 becomes the primary, while the old tokens are carried across under the key
 `(unidentified)` rather than being overwritten. `config(action="account_list")` then

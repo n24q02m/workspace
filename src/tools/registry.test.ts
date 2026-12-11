@@ -400,6 +400,9 @@ describe('registerTools', () => {
 
       expect(result.isError).toBe(true)
       expect(result.content[0].text).toContain('Google account not configured')
+      // Actionable over stdio: both ways to authenticate are named.
+      expect(result.content[0].text).toContain('`workspace auth`')
+      expect(result.content[0].text).toContain('config(action="account_add")')
       expect(docs).not.toHaveBeenCalled()
     })
 

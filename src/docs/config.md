@@ -9,7 +9,7 @@ works independently of the domain tools.
 | Action | Description |
 | --- | --- |
 | `status` | Returns `{state, configured, accounts, primary}` -- the credential state (`awaiting_setup` \| `configured`), the configured account emails, and which one is primary. |
-| `setup_start` | Returns instructions to trigger the browser Google OAuth consent flow (stdio mode: restart the server). |
+| `setup_start` | Returns instructions to authorize a Google account: run `workspace auth` on the host, or call `account_add`. The server never starts consent by itself. |
 | `setup_reset` | Clears stored credentials for **every** account and returns to `awaiting_setup`. |
 | `setup_complete` | Re-checks stored credentials after an external config change. |
 | `set` | No mutable runtime settings -- returns an informational no-op. |
@@ -105,9 +105,10 @@ the account's email:
 - Otherwise the server asks Google's userinfo endpoint, which needs network
   access and a token that is still valid or refreshable.
 
-If neither works, the state falls back to `awaiting_setup` and the server starts the
-browser OAuth flow even though the stored token may still be good. Completing that
-consent does work, and nothing is discarded: the newly authorized account is stored
+If neither works, the state falls back to `awaiting_setup` and domain tools return an
+authenticate hint even though the stored token may still be good. Re-authorizing with
+`workspace auth` or `account_add`
+does work, and nothing is discarded: the newly authorized account is stored
 and becomes the primary, and the old blob is carried across under the key
 `(unidentified)` rather than being overwritten. `account_list` then shows two
 entries:

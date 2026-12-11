@@ -9,8 +9,10 @@
  *     (src/cli/tools.ts); it runs the same dispatch the `tools/call` handler runs.
  *
  * TRANSPORT_MODE selects the transport:
- *   - "stdio" (default): Local mode. First run opens the Google consent flow on loopback,
- *     then the MCP SDK StdioServerTransport serves directly (no daemon proxy hop).
+ *   - "stdio" (default): Local mode. The MCP SDK StdioServerTransport binds immediately (no daemon
+ *     proxy hop) whether or not a Google account is stored; account-free tools work at once and a
+ *     tool that needs an account returns an actionable error until `workspace auth` (or the
+ *     `config` tool's `account_add`) has stored one. Startup never blocks on a consent flow.
  *   - "http": Remote mode. Streamable HTTP `/mcp` via createMcpHandler + hull bearer-token auth
  *     (multi-user); each user has a credential namespace (src/transports/http.ts).
  */
@@ -23,7 +25,6 @@ import { buildCli } from '@n24q02m/hull'
 import { resolveProfile } from '@n24q02m/hull/storage'
 import { authCommand } from './auth/cli-auth.js'
 import { getState, resolveCredentialState } from './auth/credential-state.js'
-import { runOAuthSetup } from './auth/oauth-setup.js'
 import { cliHelpText, toolCommands } from './cli/tools.js'
 import { SERVER_NAME, STORE_PLUGIN } from './constants.js'
 import { prepareDataDir } from './data-dir.js'
@@ -82,14 +83,11 @@ export async function startServer(mode: string): Promise<void> {
     return
   }
 
-  // Stdio mode: no static token env var. Google tokens persist to disk via credential-state,
-  // so only the FIRST run needs the browser step; later starts resolve straight to 'configured'.
-  await resolveCredentialState()
-  if (getState() !== 'configured') {
-    await runOAuthSetup() // prints the consent URL, waits for consent, persists Google tokens
-    await resolveCredentialState() // -> 'configured'
-  }
-
+  // Stdio mode: no static token env var. Google tokens persist to disk via credential-state.
+  // The transport is bound BEFORE any credential work: a client's `initialize` must never wait
+  // on a consent flow, so a missing account is reported per tool call (dispatch.ts credential
+  // gate), not by blocking startup. Consent is started by the user: `workspace auth` on the
+  // host, or the `config` tool's `account_add` action.
   const skillsCatalog = await loadWorkspaceSkillsCatalog()
   const transport = new StdioServerTransport()
   serveStdio(
@@ -110,6 +108,21 @@ export async function startServer(mode: string): Promise<void> {
     }
   )
   console.error(`[${SERVER_NAME}] stdio mode ready (v${getPackageVersion()})`)
+
+  // Off the startup path: a stored legacy blob may need a network round trip to resolve its email.
+  // The result only drives this hint; dispatch re-resolves lazily before it refuses a tool call.
+  void resolveCredentialState()
+    .then(() => {
+      if (getState() !== 'configured') {
+        console.error(
+          `[${SERVER_NAME}] No Google account configured. Account-free tools (time, config, help) work now; ` +
+            'run `workspace auth` on the host or call config(action="account_add") to authorize one.'
+        )
+      }
+    })
+    .catch(() => {
+      /* hint only; the credential gate re-checks on the first tool call */
+    })
 }
 
 // Global state for the selected mode

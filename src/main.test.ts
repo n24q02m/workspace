@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { McpServer } from '@modelcontextprotocol/server'
+import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import type * as Hull from '@n24q02m/hull'
 import { buildCli } from '@n24q02m/hull'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -16,7 +17,7 @@ vi.mock('./auth/credential-state.js', () => ({
   getState: vi.fn(),
   resolveCredentialState: vi.fn()
 }))
-vi.mock('./auth/oauth-setup.js', () => ({ runOAuthSetup: vi.fn() }))
+vi.mock('./auth/loopback-consent.js', () => ({ startLoopbackConsent: vi.fn() }))
 vi.mock('./skills.js', () => ({
   loadWorkspaceSkillsCatalog: vi.fn().mockResolvedValue({ attach: skillsAttachMock })
 }))
@@ -53,7 +54,7 @@ vi.mock('@modelcontextprotocol/server/stdio', () => ({
 }))
 
 import { getState, resolveCredentialState } from './auth/credential-state.js'
-import { runOAuthSetup } from './auth/oauth-setup.js'
+import { startLoopbackConsent } from './auth/loopback-consent.js'
 import { bootstrap, getTransportMode, isMain, runCli, startServer } from './main.js'
 import { DOMAINS } from './tools/domains/index.js'
 import { registerTools } from './tools/registry.js'
@@ -123,36 +124,59 @@ describe('startServer', () => {
     await startServer('http')
 
     expect(startHttp).toHaveBeenCalledOnce()
-    // The stdio branch runs the Google consent in the browser. Over HTTP that consent is
-    // handled by the host CLI `auth` command, so it must NOT run in http mode.
-    expect(runOAuthSetup).not.toHaveBeenCalled()
+    // The stdio branch reads the credential store. Over HTTP that is per user, and consent is
+    // handled by the host CLI `auth` command, so nothing of it may run in http mode.
+    expect(startLoopbackConsent).not.toHaveBeenCalled()
     expect(resolveCredentialState).not.toHaveBeenCalled()
     expect(registerTools).not.toHaveBeenCalled()
   })
 
-  it('serves directly without OAuth setup when already configured', async () => {
+  it('serves directly when already configured, without a hint', async () => {
     vi.mocked(resolveCredentialState).mockResolvedValue('configured')
     vi.mocked(getState).mockReturnValue('configured')
 
     await startServer('stdio')
+    await vi.waitFor(() => expect(resolveCredentialState).toHaveBeenCalledOnce())
 
-    expect(runOAuthSetup).not.toHaveBeenCalled()
-    expect(resolveCredentialState).toHaveBeenCalledOnce()
+    expect(skillsAttachMock).toHaveBeenCalledWith(expect.any(McpServer))
+    expect(registerTools).toHaveBeenCalledWith(expect.any(McpServer))
+    expect(errorSpy).not.toHaveBeenCalledWith(expect.stringContaining('No Google account configured'))
+  })
+
+  it('binds the stdio transport without waiting on credentials or consent when not configured', async () => {
+    // A credential check that never settles must not hold startServer back: an MCP client's
+    // initialize has to be answered with zero credentials on disk.
+    vi.mocked(resolveCredentialState).mockReturnValue(new Promise(() => undefined))
+    vi.mocked(getState).mockReturnValue('awaiting_setup')
+
+    await startServer('stdio')
+
+    expect(serveStdio).toHaveBeenCalledOnce()
     expect(skillsAttachMock).toHaveBeenCalledWith(expect.any(McpServer))
     expect(registerTools).toHaveBeenCalledWith(expect.any(McpServer))
   })
 
-  it('runs OAuth setup before serving when not yet configured', async () => {
+  it('logs an authenticate hint when no account is configured, and never opens a consent flow', async () => {
     vi.mocked(resolveCredentialState).mockResolvedValue('awaiting_setup')
     vi.mocked(getState).mockReturnValue('awaiting_setup')
-    vi.mocked(runOAuthSetup).mockResolvedValue(undefined)
 
     await startServer('stdio')
 
-    expect(runOAuthSetup).toHaveBeenCalledOnce()
-    expect(resolveCredentialState).toHaveBeenCalledTimes(2)
-    expect(skillsAttachMock).toHaveBeenCalledWith(expect.any(McpServer))
-    expect(registerTools).toHaveBeenCalledWith(expect.any(McpServer))
+    await vi.waitFor(() =>
+      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('No Google account configured'))
+    )
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('workspace auth'))
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('account_add'))
+    expect(startLoopbackConsent).not.toHaveBeenCalled()
+  })
+
+  it('still serves when the background credential check fails', async () => {
+    vi.mocked(resolveCredentialState).mockRejectedValue(new Error('store unreadable'))
+
+    await expect(startServer('stdio')).resolves.toBeUndefined()
+    await vi.waitFor(() => expect(resolveCredentialState).toHaveBeenCalledOnce())
+
+    expect(serveStdio).toHaveBeenCalledOnce()
   })
 
   it('returns early on a second call in the same process (fork-bomb guard)', async () => {

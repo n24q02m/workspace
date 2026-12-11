@@ -2,8 +2,8 @@
  * Better Workspace MCP Server -- Entry point
  *
  * Transport selection (M1):
- *  - stdio (default): one-shot Google OAuth setup on first run, MCP SDK
- *    StdioServerTransport directly. Single-account.
+ *  - stdio (default): MCP SDK StdioServerTransport binds immediately; Google
+ *    consent is user-started (`workspace auth` / config account_add), never blocking startup.
  *  - http: Milestone 3 (not yet implemented).
  */
 
