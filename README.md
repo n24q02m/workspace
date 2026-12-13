@@ -59,6 +59,10 @@
 - [Contributing](#contributing)
 - [License](#license)
 
+<a href="https://glama.ai/mcp/servers/n24q02m/workspace">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/n24q02m/workspace/badge" alt="workspace MCP server" />
+</a>
+
 ## Install
 
 The server runs in two modes: **stdio** (default, single-user, one Google OAuth
