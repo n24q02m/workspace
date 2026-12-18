@@ -7,7 +7,7 @@
 node = "26"
 bun = "latest"
 uv = "latest"
-python = "3.15.2"
+python = "3.15.3"
 
 [settings]
 trusted_config_paths = ["."]
