@@ -57,6 +57,7 @@
 - [Deployment](#deployment)
 - [Handover](docs/HANDOVER.md)
 - [Contributing](#contributing)
+- [Sponsors & Commercial Support](#sponsors--commercial-support)
 - [License](#license)
 
 <a href="https://glama.ai/mcp/servers/n24q02m/workspace">
@@ -438,6 +439,12 @@ GHCR; their default stage is the `http` server.
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Sponsors & Commercial Support
+
+This project is open source under the Apache-2.0 license and free to use. If it saves your team time, consider backing ongoing maintenance via [GitHub Sponsors](https://github.com/sponsors/n24q02m) ($5, $25, $100 monthly, or custom amount).
+
+Need custom MCP integration, self-hosted hardening, or scoped commercial support ($199 setup, $399 custom MCP sprint, $100/mo advisory)? See [Sponsors & Support](https://docs.n24q02m.com/support/) or email [contact@n24q02m.com](mailto:contact@n24q02m.com).
 
 ## License
 
