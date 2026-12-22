@@ -18,6 +18,7 @@ import { SERVER_NAME } from '../constants.js'
 import { loadWorkspaceSkillsCatalog, type WorkspaceSkillCatalog } from '../skills.js'
 import { registerTools } from '../tools/registry.js'
 import { getPackageVersion } from '../version.js'
+import { MCP_TOOLSETS_HEADER, parseToolsetsHeader, runWithToolsets } from './toolsets.js'
 
 /**
  * Users file for `multi` auth. Unset means hull's default (`~/.hull/users.toml`).
@@ -82,7 +83,10 @@ export async function createWorkspaceHttpServer(options: WorkspaceHttpOptions = 
       return
     }
     if (url.pathname === '/mcp') {
-      await guardRequest(authenticator, rawReq, rawRes, () => nodeMcpHandler(rawReq, rawRes))
+      const toolsets = parseToolsetsHeader(rawReq.headers[MCP_TOOLSETS_HEADER])
+      await guardRequest(authenticator, rawReq, rawRes, () =>
+        runWithToolsets(toolsets, () => nodeMcpHandler(rawReq, rawRes))
+      )
       return
     }
     jsonResponse(rawRes, 404, { error: 'not_found' })

@@ -17,6 +17,7 @@ import { DOCS_DIR, dispatchTool, HELP_TOPICS } from './dispatch.js'
 import type { DomainDef } from './domains/index.js'
 import { DOMAINS } from './domains/index.js'
 import { WorkspaceMCPError } from './helpers/errors.js'
+import { isToolEnabled } from '../transports/toolsets.js'
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -177,7 +178,7 @@ export function registerTools(
   lowLevel.registerCapabilities({ tools: {} })
 
   lowLevel.setRequestHandler('tools/list', async () => ({
-    tools
+    tools: tools.filter((tool) => isToolEnabled(tool.name))
   }))
 
   server.registerResource(
@@ -221,6 +222,13 @@ export function registerTools(
 
   lowLevel.setRequestHandler('tools/call', async (request, ctx) => {
     const { name, arguments: args } = request.params
+    if (!isToolEnabled(name)) {
+      throw new WorkspaceMCPError(
+        `Tool "${name}" is not enabled for the active X-MCP-Toolsets header`,
+        'TOOL_NOT_ENABLED',
+        'Include this domain in X-MCP-Toolsets or omit the header to enable all toolsets'
+      )
+    }
     const result = await dispatchTool(name, args, {
       allowLocalFilesystem,
       mcpContext: {
