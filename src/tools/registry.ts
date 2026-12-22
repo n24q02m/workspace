@@ -12,12 +12,12 @@
 import { readFile } from 'node:fs/promises'
 import { basename, isAbsolute, join, relative, sep } from 'node:path'
 import { isInputRequiredResult, type McpServer, ResourceTemplate, type Tool } from '@modelcontextprotocol/server'
+import { isToolEnabled } from '../transports/toolsets.js'
 import { CONFIG_ACTIONS } from './config.js'
 import { DOCS_DIR, dispatchTool, HELP_TOPICS } from './dispatch.js'
 import type { DomainDef } from './domains/index.js'
 import { DOMAINS } from './domains/index.js'
 import { WorkspaceMCPError } from './helpers/errors.js'
-import { isToolEnabled } from '../transports/toolsets.js'
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
