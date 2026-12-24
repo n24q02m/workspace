@@ -7,7 +7,7 @@
       "dependencies": {
         "@modelcontextprotocol/node": "^2.1.2",
         "@modelcontextprotocol/server": "^2.4.0",
-        "@n24q02m/hull": "^0.15.2",
+        "@n24q02m/hull": "^0.16.0",
         "google-auth-library": "^11.0.0",
         "googleapis": "^191.0.0",
         "zod": "^4.6.7",
@@ -134,7 +134,7 @@
 
     "@modelcontextprotocol/server": ["@modelcontextprotocol/server@2.4.0", "", { "dependencies": { "@modelcontextprotocol/core": "2.4.0", "zod": "^4.2.0" } }, "sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q=="],
 
-    "@n24q02m/hull": ["@n24q02m/hull@0.15.2", "", { "dependencies": { "@modelcontextprotocol/node": "^2.1.2", "@modelcontextprotocol/server": "^2.4.0", "env-paths": "^4.0.0", "smol-toml": "^1.9.0", "zod": "^4.6.7" } }, "sha512-tDjLf3Es5w2AG7M/54O5AQ5+94A6vx17kACy7YUph4nv1HElMAOiVu+KlfuRZy4+xMB6a2VFi+CuYHgAdA65oA=="],
+    "@n24q02m/hull": ["@n24q02m/hull@0.16.0", "", { "dependencies": { "@modelcontextprotocol/node": "^2.1.2", "@modelcontextprotocol/server": "^2.4.0", "env-paths": "^4.0.0", "smol-toml": "^1.9.0", "zod": "^4.6.7" } }, "sha512-JFzF1AcWUfKFOsnXrlfSMDrxRW0YLOPkjGU4vhKtkH+/mDUfuMpEMzsvJ2W8A3/VNOBgfnkAaES7I0DSvi1v9w=="],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.6", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2" } }, "sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw=="],
 
