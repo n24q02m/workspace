@@ -1,5 +1,8 @@
+import { execFile } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import { McpServer } from '@modelcontextprotocol/server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import type * as Hull from '@n24q02m/hull'
@@ -397,5 +400,20 @@ describe('runCli', () => {
       process.exitCode = originalExitCode
       errSpy.mockRestore()
     }
+  })
+})
+
+describe('built bin/cli.mjs fast version path', () => {
+  const execFileAsync = promisify(execFile)
+  const binPath = join(process.cwd(), 'bin', 'cli.mjs')
+  const pkgVersion = (JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf-8')) as { version: string })
+    .version
+
+  it.each(['--version', '-V'])('prints workspace version quickly for %s without loading heavy deps', async (flag) => {
+    const start = Date.now()
+    const { stdout } = await execFileAsync(process.execPath, [binPath, flag], { timeout: 5000 })
+    const elapsed = Date.now() - start
+    expect(stdout.trim()).toBe(`workspace ${pkgVersion}`)
+    expect(elapsed).toBeLessThan(2000)
   })
 })
