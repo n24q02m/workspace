@@ -50,7 +50,7 @@
   "overrides": {
     "google-auth-library": "^11.0.0",
     "gaxios": "^8.0.0",
-    "hono": "4.13.27"
+    "hono": "4.13.28"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.2",
